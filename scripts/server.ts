@@ -24,9 +24,19 @@ const repos: Repo[] = await Bun.file(resolve(root, "data/github.json")).json();
 const experiments = await loadExperiments();
 const prFile = Bun.file(resolve(root, "data/cashu-prs.json"));
 const seed: CashuPrSnapshot = (await prFile.exists()) ? await prFile.json() : { fetchedAt: "", prs: [] };
+const cssFile = Bun.file(resolve(dist, "style.css"));
+const inlineCss = (await cssFile.exists()) ? await cssFile.text() : "";
+
+function renderHome(prs: PullRequest[]) {
+  const raw = render(repos, experiments, prs);
+  const html = inlineCss
+    ? raw.replace('<link rel="stylesheet" href="/style.css"/>', `<style>${inlineCss}</style>`)
+    : raw;
+  return { html, gz: Bun.gzipSync(Buffer.from(html)) };
+}
 
 let currentPrs: PullRequest[] = seed.prs;
-let homeHtml: string = render(repos, experiments, currentPrs);
+let homeCache = renderHome(currentPrs);
 let lastRefreshAt = 0;
 let inflight: Promise<void> | null = null;
 
@@ -35,7 +45,7 @@ function maybeRefreshPrs() {
   inflight = fetchCashuPrs()
     .then((snap) => {
       currentPrs = snap.prs;
-      homeHtml = render(repos, experiments, currentPrs);
+      homeCache = renderHome(currentPrs);
       lastRefreshAt = Date.now();
     })
     .catch((err) => {
@@ -65,10 +75,13 @@ const server = Bun.serve({
 
     if (path === "/" || path === "/index.html") {
       maybeRefreshPrs();
-      return new Response(homeHtml, {
+      const acceptsGzip = req.headers.get("accept-encoding")?.includes("gzip") ?? false;
+      return new Response(acceptsGzip ? homeCache.gz : homeCache.html, {
         headers: {
           "content-type": "text/html; charset=utf-8",
           "cache-control": "public, max-age=300",
+          "vary": "accept-encoding",
+          ...(acceptsGzip ? { "content-encoding": "gzip" } : {}),
           ...securityHeaders,
         },
       });
@@ -84,7 +97,12 @@ const server = Bun.serve({
     }
     const file = Bun.file(target);
     if (await file.exists()) {
-      return new Response(file, { headers: securityHeaders });
+      return new Response(file, {
+        headers: {
+          "cache-control": page ? "public, max-age=300" : "public, max-age=3600",
+          ...securityHeaders,
+        },
+      });
     }
     return new Response("Not found", { status: 404, headers: securityHeaders });
   },

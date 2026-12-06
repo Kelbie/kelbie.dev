@@ -52,9 +52,9 @@ export function Shell(page: Page) {
         <link rel="icon" href="/favicon.ico" sizes="32x32" />
         <link rel="icon" href="/avatar.jpg" type="image/jpeg" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="stylesheet" href="/style.css" />
         <link rel="preconnect" href="https://rsms.me" />
         <link rel="stylesheet" href="https://rsms.me/inter/inter.css" />
-        <link rel="stylesheet" href="/style.css" />
       </head>
       <body>
         {page.standalone ? (
@@ -88,5 +88,12 @@ export function Shell(page: Page) {
   );
 }
 
-/** A page as a complete HTML document. */
-export const toHtml = (page: ReactNode) => `<!doctype html>\n${renderToStaticMarkup(page)}\n`;
+/** A page as a complete HTML document. Strips React 19's eager image preload tags (which otherwise
+ *  queue 1 MB+ of icons ahead of CSS) and loads the external Inter font sheet non-blocking. */
+export const toHtml = (page: ReactNode) =>
+  `<!doctype html>\n${renderToStaticMarkup(page)
+    .replace(/<link rel="preload" as="image"[^>]*\/>/g, "")
+    .replace(
+      '<link rel="stylesheet" href="https://rsms.me/inter/inter.css"/>',
+      '<link rel="stylesheet" href="https://rsms.me/inter/inter.css" media="print" onload="this.media=\'all\'"/><noscript><link rel="stylesheet" href="https://rsms.me/inter/inter.css"/></noscript>',
+    )}\n`;
