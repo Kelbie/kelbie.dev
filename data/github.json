@@ -1,0 +1,312 @@
+[
+  {
+    "name": "402.markets",
+    "description": "",
+    "url": "https://github.com/Kelbie/402.markets",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 0,
+    "createdAt": "2025-10-29T21:26:51Z",
+    "pushedAt": "2025-10-29T23:32:59Z"
+  },
+  {
+    "name": "aardvark",
+    "description": "Local-first audiobook reader for macOS — turns EPUBs into narrated audiobooks on-device",
+    "url": "https://github.com/Kelbie/aardvark",
+    "homepage": "",
+    "language": "Swift",
+    "stars": 5,
+    "createdAt": "2026-08-25T05:27:13Z",
+    "pushedAt": "2026-09-08T13:08:12Z"
+  },
+  {
+    "name": "bitchat.land",
+    "description": "",
+    "url": "https://github.com/Kelbie/bitchat.land",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 2,
+    "createdAt": "2025-08-24T16:37:56Z",
+    "pushedAt": "2026-01-12T14:36:32Z"
+  },
+  {
+    "name": "bitcoin-graphql",
+    "description": "GraphQL proxy for the Bitcoin Core client.",
+    "url": "https://github.com/Kelbie/bitcoin-graphql",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 9,
+    "createdAt": "2019-02-20T19:03:12Z",
+    "pushedAt": "2021-04-18T15:22:30Z"
+  },
+  {
+    "name": "BitcoinRelay",
+    "description": "",
+    "url": "https://github.com/Kelbie/BitcoinRelay",
+    "homepage": "",
+    "language": "Python",
+    "stars": 0,
+    "createdAt": "2018-07-29T03:28:50Z",
+    "pushedAt": "2018-07-29T03:28:59Z"
+  },
+  {
+    "name": "bitreon",
+    "description": "",
+    "url": "https://github.com/Kelbie/bitreon",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 0,
+    "createdAt": "2019-02-19T17:57:06Z",
+    "pushedAt": "2019-05-14T01:07:18Z"
+  },
+  {
+    "name": "cashu-recovery",
+    "description": "",
+    "url": "https://github.com/Kelbie/cashu-recovery",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 0,
+    "createdAt": "2026-04-08T06:42:03Z",
+    "pushedAt": "2026-05-18T05:33:43Z"
+  },
+  {
+    "name": "cashu-skills",
+    "description": "",
+    "url": "https://github.com/Kelbie/cashu-skills",
+    "homepage": "",
+    "language": "",
+    "stars": 0,
+    "createdAt": "2026-05-23T16:49:33Z",
+    "pushedAt": "2026-05-26T14:53:05Z"
+  },
+  {
+    "name": "gh2",
+    "description": "",
+    "url": "https://github.com/Kelbie/gh2",
+    "homepage": "",
+    "language": "Dockerfile",
+    "stars": 1,
+    "createdAt": "2020-03-31T08:29:33Z",
+    "pushedAt": "2020-03-31T08:31:00Z"
+  },
+  {
+    "name": "github-action-template",
+    "description": "",
+    "url": "https://github.com/Kelbie/github-action-template",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 4,
+    "createdAt": "2020-03-31T08:47:30Z",
+    "pushedAt": "2022-08-18T19:25:30Z"
+  },
+  {
+    "name": "githubhackathon-hello",
+    "description": "",
+    "url": "https://github.com/Kelbie/githubhackathon-hello",
+    "homepage": "",
+    "language": "Dockerfile",
+    "stars": 1,
+    "createdAt": "2020-03-31T05:57:45Z",
+    "pushedAt": "2020-03-31T08:35:09Z"
+  },
+  {
+    "name": "hangul-utils",
+    "description": "",
+    "url": "https://github.com/Kelbie/hangul-utils",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 2,
+    "createdAt": "2020-09-09T03:46:45Z",
+    "pushedAt": "2020-09-09T03:46:52Z"
+  },
+  {
+    "name": "hello-github-actions",
+    "description": "",
+    "url": "https://github.com/Kelbie/hello-github-actions",
+    "homepage": "https://lab.github.com/githubtraining/github-actions:-hello-world",
+    "language": "Dockerfile",
+    "stars": 1,
+    "createdAt": "2020-03-29T12:20:38Z",
+    "pushedAt": "2020-03-31T05:56:04Z"
+  },
+  {
+    "name": "hellohotspot",
+    "description": "Public distribution metadata for HelloHotspot. Application source is private.",
+    "url": "https://github.com/Kelbie/hellohotspot",
+    "homepage": "https://gethellohotspot.com",
+    "language": "",
+    "stars": 0,
+    "createdAt": "2026-10-18T05:26:34Z",
+    "pushedAt": "2026-10-30T18:51:48Z"
+  },
+  {
+    "name": "hunch",
+    "description": "Semantic code review with Jev, plain-English rules and Agent Skills.",
+    "url": "https://github.com/Kelbie/hunch",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 6,
+    "createdAt": "2026-09-18T02:51:36Z",
+    "pushedAt": "2026-10-09T18:04:43Z"
+  },
+  {
+    "name": "index",
+    "description": "",
+    "url": "https://github.com/Kelbie/index",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 1,
+    "createdAt": "2018-03-02T22:09:16Z",
+    "pushedAt": "2018-07-25T18:30:59Z"
+  },
+  {
+    "name": "kelbie.github.io",
+    "description": "",
+    "url": "https://github.com/Kelbie/kelbie.github.io",
+    "homepage": "",
+    "language": "CSS",
+    "stars": 1,
+    "createdAt": "2020-05-19T11:45:14Z",
+    "pushedAt": "2020-05-20T23:47:50Z"
+  },
+  {
+    "name": "nutrail",
+    "description": "",
+    "url": "https://github.com/Kelbie/nutrail",
+    "homepage": "",
+    "language": "Rust",
+    "stars": 0,
+    "createdAt": "2026-08-13T10:27:06Z",
+    "pushedAt": "2026-08-14T06:07:17Z"
+  },
+  {
+    "name": "portfolio",
+    "description": "",
+    "url": "https://github.com/Kelbie/portfolio",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 1,
+    "createdAt": "2019-03-24T17:40:18Z",
+    "pushedAt": "2025-04-24T23:25:46Z"
+  },
+  {
+    "name": "rgu-key-manager",
+    "description": "Key management system for University",
+    "url": "https://github.com/Kelbie/rgu-key-manager",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 1,
+    "createdAt": "2018-09-26T14:38:24Z",
+    "pushedAt": "2018-11-08T15:44:59Z"
+  },
+  {
+    "name": "Server402",
+    "description": "",
+    "url": "https://github.com/Kelbie/Server402",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 0,
+    "createdAt": "2025-05-07T11:10:42Z",
+    "pushedAt": "2025-05-07T11:10:44Z"
+  },
+  {
+    "name": "simple-blockexplorer",
+    "description": "",
+    "url": "https://github.com/Kelbie/simple-blockexplorer",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 0,
+    "createdAt": "2017-08-02T23:08:27Z",
+    "pushedAt": "2018-07-25T19:21:30Z"
+  },
+  {
+    "name": "statechain-core",
+    "description": "",
+    "url": "https://github.com/Kelbie/statechain-core",
+    "homepage": "",
+    "language": "Rust",
+    "stars": 1,
+    "createdAt": "2019-12-07T17:32:55Z",
+    "pushedAt": "2022-12-11T05:46:35Z"
+  },
+  {
+    "name": "statechain-explorer",
+    "description": "",
+    "url": "https://github.com/Kelbie/statechain-explorer",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 1,
+    "createdAt": "2020-05-04T23:57:34Z",
+    "pushedAt": "2023-01-04T15:13:19Z"
+  },
+  {
+    "name": "statechain-server-js",
+    "description": "",
+    "url": "https://github.com/Kelbie/statechain-server-js",
+    "homepage": "",
+    "language": "JavaScript",
+    "stars": 1,
+    "createdAt": "2020-05-04T23:59:45Z",
+    "pushedAt": "2022-12-30T20:20:30Z"
+  },
+  {
+    "name": "student-log",
+    "description": "Student Portal which allows users to build their CV, and find jobs!",
+    "url": "https://github.com/Kelbie/student-log",
+    "homepage": "https://studentlog.io",
+    "language": "JavaScript",
+    "stars": 3,
+    "createdAt": "2020-01-05T19:13:30Z",
+    "pushedAt": "2020-06-22T04:53:28Z"
+  },
+  {
+    "name": "vscode-bitcoin",
+    "description": "Bitcoin LSP for VSCode",
+    "url": "https://github.com/Kelbie/vscode-bitcoin",
+    "homepage": "https://marketplace.visualstudio.com/items?itemName=bitcoin.bitcoin",
+    "language": "TypeScript",
+    "stars": 4,
+    "createdAt": "2020-08-22T11:53:13Z",
+    "pushedAt": "2020-08-23T11:44:59Z"
+  },
+  {
+    "name": "vscode-bitcoin-3",
+    "description": "",
+    "url": "https://github.com/Kelbie/vscode-bitcoin-3",
+    "homepage": "",
+    "language": "TypeScript",
+    "stars": 2,
+    "createdAt": "2019-12-17T16:55:51Z",
+    "pushedAt": "2020-02-10T00:51:58Z"
+  },
+  {
+    "name": "writing-javascript-actions",
+    "description": "",
+    "url": "https://github.com/Kelbie/writing-javascript-actions",
+    "homepage": "https://lab.github.com/githubtraining/github-actions:-writing-javascript-actions",
+    "language": "",
+    "stars": 1,
+    "createdAt": "2020-03-31T05:40:56Z",
+    "pushedAt": "2020-03-31T05:52:09Z"
+  },
+  {
+    "name": "xgql",
+    "description": "Schema aware, emmet-like expression shorthand for graphql queries",
+    "url": "https://github.com/Kelbie/xgql",
+    "homepage": "",
+    "language": "",
+    "stars": 1,
+    "createdAt": "2019-03-07T01:16:36Z",
+    "pushedAt": "2019-03-09T16:27:54Z"
+  },
+  {
+    "name": "zerolink-util",
+    "description": "",
+    "url": "https://github.com/Kelbie/zerolink-util",
+    "homepage": "",
+    "language": "Python",
+    "stars": 4,
+    "createdAt": "2018-06-04T03:24:20Z",
+    "pushedAt": "2019-01-20T16:52:44Z"
+  }
+]

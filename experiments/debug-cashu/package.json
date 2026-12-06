@@ -1,0 +1,12 @@
+{
+  "name": "@kelbie.dev/debug-cashu",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cashu/cashu-ts": "4.14.1",
+    "@noble/curves": "^2.4.0",
+    "@noble/hashes": "^2.4.0",
+    "@scure/base": "^2.4.0",
+    "light-bolt11-decoder": "^3.2.0"
+  }
+}

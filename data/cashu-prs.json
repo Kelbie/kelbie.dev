@@ -1,0 +1,174 @@
+{
+  "fetchedAt": "2026-12-05T12:53:54.426Z",
+  "prs": [
+    {
+      "repo": "cashubtc/cashu-ts",
+      "number": 1588,
+      "title": "fix(crypto): reject uncompressed BLS12-381 points in pointFromHexG1 and pointFromHexG2",
+      "url": "https://github.com/cashubtc/cashu-ts/pull/1588",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-05T12:19:13Z",
+      "updatedAt": "2026-12-05T12:33:50Z"
+    },
+    {
+      "repo": "cashubtc/cdk",
+      "number": 3086,
+      "title": "fix(cashu): strip p2pk_e from swap and melt request inputs",
+      "url": "https://github.com/cashubtc/cdk/pull/3086",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-05T09:44:31Z",
+      "updatedAt": "2026-12-05T10:19:07Z"
+    },
+    {
+      "repo": "cashubtc/coco",
+      "number": 674,
+      "title": "fix(core): send NUT-18 PaymentRequestPayload for HTTP POST requests",
+      "url": "https://github.com/cashubtc/coco/pull/674",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-05T09:57:32Z",
+      "updatedAt": "2026-12-05T10:18:45Z"
+    },
+    {
+      "repo": "cashubtc/cashu-ts",
+      "number": 1587,
+      "title": "fix(utils): strip trailing slashes from mint URL in v4 tokens",
+      "url": "https://github.com/cashubtc/cashu-ts/pull/1587",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-05T06:37:53Z",
+      "updatedAt": "2026-12-05T06:45:18Z"
+    },
+    {
+      "repo": "cashubtc/coco",
+      "number": 533,
+      "title": "feat(core): prepare exact sends without contacting the mint",
+      "url": "https://github.com/cashubtc/coco/pull/533",
+      "state": "open",
+      "draft": true,
+      "createdAt": "2026-10-03T08:23:44Z",
+      "updatedAt": "2026-11-10T22:20:35Z"
+    },
+    {
+      "repo": "cashubtc/cashu.me",
+      "number": 624,
+      "title": "UI polish: one visual system across every screen, theme and language",
+      "url": "https://github.com/cashubtc/cashu.me/pull/624",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-10-29T17:48:18Z",
+      "updatedAt": "2026-11-10T15:18:43Z"
+    },
+    {
+      "repo": "cashubtc/wallet",
+      "number": 297,
+      "title": "PoC: run the iOS wallet as a macOS menu bar app",
+      "url": "https://github.com/cashubtc/wallet/pull/297",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-08-13T11:27:57Z",
+      "updatedAt": "2026-09-20T05:08:16Z"
+    },
+    {
+      "repo": "cashubtc/coco",
+      "number": 531,
+      "title": "fix(core): preserve keyset expiry through storage and key chains",
+      "url": "https://github.com/cashubtc/coco/pull/531",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-10-02T13:01:41Z",
+      "updatedAt": "2026-11-12T08:09:11Z",
+      "mergedAt": "2026-11-12T08:09:11Z"
+    },
+    {
+      "repo": "cashubtc/nuts",
+      "number": 454,
+      "title": "Editorial pass: broken anchors, invalid JSON, and names no NUT defines",
+      "url": "https://github.com/cashubtc/nuts/pull/454",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-09-22T11:03:48Z",
+      "updatedAt": "2026-10-20T11:16:56Z",
+      "mergedAt": "2026-10-20T11:16:56Z"
+    },
+    {
+      "repo": "cashubtc/coco",
+      "number": 517,
+      "title": "fix: backfill empty keysets and enforce atomic key immutability",
+      "url": "https://github.com/cashubtc/coco/pull/517",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-09-29T10:46:22Z",
+      "updatedAt": "2026-10-15T15:22:42Z",
+      "mergedAt": "2026-10-15T15:22:42Z"
+    },
+    {
+      "repo": "cashubtc/coco",
+      "number": 506,
+      "title": "fix(core): verify mint keys derive their advertised keyset id",
+      "url": "https://github.com/cashubtc/coco/pull/506",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-09-22T05:44:02Z",
+      "updatedAt": "2026-09-28T14:15:47Z",
+      "mergedAt": "2026-09-28T14:15:47Z"
+    },
+    {
+      "repo": "cashubtc/cashu-ts",
+      "number": 1197,
+      "title": "fix(wallet): reject unspendable proofs for an unlocked payment request",
+      "url": "https://github.com/cashubtc/cashu-ts/pull/1197",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-09-21T01:25:44Z",
+      "updatedAt": "2026-09-21T14:27:14Z",
+      "mergedAt": "2026-09-21T14:27:14Z"
+    },
+    {
+      "repo": "cashubtc/cashu-ts",
+      "number": 1195,
+      "title": "fix(wallet): refuse pre-v3 locks the mint does not advertise",
+      "url": "https://github.com/cashubtc/cashu-ts/pull/1195",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-09-20T02:59:56Z",
+      "updatedAt": "2026-09-20T19:32:40Z",
+      "mergedAt": "2026-09-20T19:13:50Z"
+    },
+    {
+      "repo": "cashubtc/coco",
+      "number": 401,
+      "title": "feat(cocod): import cocod as a private workspace package on Coco v2",
+      "url": "https://github.com/cashubtc/coco/pull/401",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-07-29T19:37:46Z",
+      "updatedAt": "2026-08-05T11:26:58Z",
+      "mergedAt": "2026-08-05T11:26:58Z"
+    },
+    {
+      "repo": "cashubtc/Numo",
+      "number": 243,
+      "title": "fix: surface swap-to-Lightning errors on Nostr payments",
+      "url": "https://github.com/cashubtc/Numo/pull/243",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-04-04T04:13:21Z",
+      "updatedAt": "2026-04-09T11:15:38Z",
+      "mergedAt": "2026-04-09T11:15:29Z"
+    },
+    {
+      "repo": "cashubtc/cashu-ts",
+      "number": 121,
+      "title": "Fixes bug with sending/receiving usd (other units)",
+      "url": "https://github.com/cashubtc/cashu-ts/pull/121",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2024-04-09T22:04:53Z",
+      "updatedAt": "2024-05-20T02:45:48Z",
+      "mergedAt": "2024-05-20T02:45:48Z"
+    }
+  ]
+}

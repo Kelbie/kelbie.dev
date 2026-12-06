@@ -1,0 +1,548 @@
+import { readFileSync } from "node:fs";
+import type { ReactNode } from "react";
+import { ArrowLeftRight, Coins, GitMerge, GitPullRequest, GitPullRequestDraft, RotateCcw, ScanSearch, Wrench } from "lucide-react";
+import type { PullRequest, Repo } from "../scripts/fetch";
+import type { Experiment } from "./experiments";
+import {
+  apps,
+  browsers,
+  categories,
+  hiddenRepos,
+  profile,
+  repoOverrides,
+  sites,
+  type Category,
+  type Link,
+} from "./projects";
+import { Badge } from "@/components/ui/badge";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { Lede, SectionLabel, Shell, toHtml } from "./shell";
+
+export type Item = {
+  name: string;
+  description: string;
+  category: Category;
+  year: number;
+  url: string;
+  meta: string;
+  links: Link[];
+  browsers?: { name: string; url: string; logo: string }[];
+  icon?: string;
+};
+
+const withScheme = (url: string) => (!url || /^https?:\/\//.test(url) ? url : `https://${url}`);
+
+const host = (url: string) => new URL(url).host.replace(/^www\./, "");
+
+export function collect(repos: Repo[], experiments: (Experiment & { slug: string })[] = []): Item[] {
+  const appItems: Item[] = apps.map((app) => ({
+    ...app,
+    links: [
+      ...(!app.url.startsWith("https://github.com/") ? [{ label: "Website", url: app.url }] : []),
+      ...app.links,
+    ],
+    category: "app",
+    meta: host(app.url),
+    browsers: app.browsers?.map((b) => ({
+      name: browsers[b.browser].name,
+      url: b.url,
+      logo: `icons/browsers/${b.browser}.png`,
+    })),
+    icon: `icons/${app.slug}.png`,
+  }));
+
+  const repoItems: Item[] = repos
+    .filter((r) => !hiddenRepos.has(r.name))
+    .sort((a, b) => b.pushedAt.localeCompare(a.pushedAt))
+    .map((r) => {
+      const o = repoOverrides[r.name] ?? {};
+      const homepage = o.url ?? withScheme(r.homepage);
+      return {
+        name: o.name ?? r.name,
+        description: o.description ?? r.description,
+        category: o.category ?? "tool",
+        year: new Date(r.pushedAt).getFullYear(),
+        url: homepage || r.url,
+        meta: host(homepage || r.url),
+        links: [
+          ...(homepage && homepage !== r.url ? [{ label: "Website", url: homepage }] : []),
+          { label: "GitHub", url: r.url },
+        ],
+      };
+    });
+
+  const siteItems: Item[] = sites.map((site) => ({
+    ...site,
+    category: "tool",
+    meta: host(site.url),
+    links: [{ label: site.url.startsWith("https://github.com/") ? "GitHub" : "Website", url: site.url }],
+  }));
+
+  // Experiments live on this site, so they link by path and show where they are.
+  const experimentItems: Item[] = experiments.filter((e) => !e.unlisted).map((e) => ({
+    name: e.title,
+    description: e.description,
+    category: "tool",
+    year: e.year,
+    url: `/${e.slug}/`,
+    meta: `${host(profile.siteUrl)}/${e.slug}`,
+    links: [],
+  }));
+
+  // Stable sort keeps repos in push order within a year.
+  const tools = [...experimentItems, ...siteItems, ...repoItems].sort((a, b) => b.year - a.year);
+  return [...appItems, ...tools];
+}
+
+// Monochrome marks for destinations without a colour logo (Simple Icons, Lucide globe, Zapstore).
+const glyphFiles: Record<string, string> = {
+  Website: "globe",
+  "App Store": "apple",
+  macOS: "apple",
+  "Google Play": "googleplay",
+  Zapstore: "zapstore",
+  GitHub: "github",
+};
+
+const glyphs = Object.fromEntries(
+  Object.entries(glyphFiles).map(([label, file]) => {
+    const svg = readFileSync(new URL(`glyphs/${file}.svg`, import.meta.url), "utf8")
+      .replace(/<!--.*?-->|<title>.*?<\/title>/gs, "")
+      .replace(/\s(width|height|class)="[^"]*"/g, "")
+      .replace(/fill="(?!none)[^"]*"/g, 'fill="currentColor"')
+      // Zapstore's mark is tall: an inline size keeps its 19:32 shape over the button's square icon rule.
+      .replace("<svg", `<svg class="size-4 flex-none"${file === "zapstore" ? ' style="width:9.5px;height:16px"' : ""} aria-hidden="true"`)
+      .trim();
+    return [label, file === "globe" ? svg : svg.replace("<svg", '<svg fill="currentColor"')];
+  }),
+);
+
+/** The visitor each destination suits; the inline script leads with the match. */
+const platforms: Record<string, string> = {
+  "App Store": "ios",
+  macOS: "mac",
+  "Google Play": "android",
+  Zapstore: "android",
+  Chrome: "chrome",
+  Brave: "brave",
+  Edge: "edge",
+  Vivaldi: "vivaldi",
+  Firefox: "firefox",
+};
+
+type Destination = Link & { verb: string; mark: ReactNode; kind?: "browser" };
+
+const featureIcons: Record<string, ReactNode> = {
+  Swap: <ArrowLeftRight className="size-4 flex-none" aria-hidden="true" />,
+  Debug: <ScanSearch className="size-4 flex-none" aria-hidden="true" />,
+  Recover: <RotateCcw className="size-4 flex-none" aria-hidden="true" />,
+  Token: <Coins className="size-4 flex-none" aria-hidden="true" />,
+};
+
+function destinations(item: Item) {
+  const browserDests: Destination[] = (item.browsers ?? []).map((b) => ({
+    label: b.name,
+    url: b.url,
+    verb: "Add to",
+    kind: "browser",
+    mark: <img className="size-4 flex-none" src={b.logo} alt="" width={16} height={16} />,
+  }));
+  const dest = (l: Link, verb: string): Destination => ({
+    ...l,
+    verb,
+    mark: featureIcons[l.label] ?? <Glyph label={l.label} />,
+  });
+  const stores = item.links
+    .filter((l) => l.label !== "Website" && l.label !== "GitHub")
+    .map((l) => dest(l, l.label in featureIcons ? "Open" : l.label === "macOS" ? "Download for" : "Get on"));
+  const website = item.links.filter((l) => l.label === "Website");
+  const source = item.links.filter((l) => l.label === "GitHub");
+  const installs = [...browserDests, ...stores];
+  // A desktop download only suits some visitors: the website leads, and the script promotes the
+  // download for the platform it fits.
+  if (installs.length && installs.every((d) => d.label === "macOS") && website.length)
+    return { actions: [...website.map((l) => dest(l, "Open")), ...installs], aside: [...website, ...source] };
+  // Installs lead; with none, the website (or failing that the repo) becomes the action.
+  if (installs.length) return { actions: installs, aside: [...website, ...source] };
+  if (website.length) return { actions: website.map((l) => dest(l, "Open")), aside: [...website, ...source] };
+  return { actions: source.map((l) => dest(l, "View on")), aside: [] };
+}
+
+/** A destination's monochrome mark, inlined so it takes the text colour. */
+function Glyph({ label, className }: { label: string; className?: string }) {
+  const svg = glyphs[label];
+  return svg ? <span className={cn("contents", className)} dangerouslySetInnerHTML={{ __html: svg }} /> : null;
+}
+
+// The two button looks; the inline script swaps them when another destination suits the visitor.
+const looks = {
+  primary: cn(buttonVariants({ variant: "solid", size: "pill" }), "max-sm:justify-center"),
+  pill: cn(buttonVariants({ variant: "pill", size: "pill" }), "max-sm:justify-center"),
+};
+
+function DestinationButton({ d, primary }: { d: Destination; primary: boolean }) {
+  return (
+    <a
+      className={primary ? looks.primary : looks.pill}
+      href={d.url}
+      data-look={primary ? "primary" : "pill"}
+      data-for={platforms[d.label]}
+      data-kind={d.kind}
+      data-label={d.label}
+      data-verb={d.verb}
+    >
+      {d.mark}
+      <span>{primary ? `${d.verb} ${d.label}` : d.label}</span>
+    </a>
+  );
+}
+
+const meta = (item: Item) => (
+  <>
+    <span className="tabular-nums">{item.year}</span> · {item.meta}
+  </>
+);
+
+/** An app: the whole tile opens it; buttons and icon links sit above that link. Tiles span two
+ *  subgrid rows so each pair's dividers and button rows line up. */
+export function AppTile({ item }: { item: Item }) {
+  const { actions, aside } = destinations(item);
+  return (
+    <article className="relative row-span-2 grid grid-cols-[auto_minmax(0,1fr)] grid-rows-subgrid gap-x-5 gap-y-4 rounded-tile bg-card p-5 shadow-[inset_0_0_0_1px_var(--tile-edge)] has-[.title:focus-visible]:outline-2 has-[.title:focus-visible]:outline-offset-2 has-[.title:focus-visible]:outline-foreground max-lg:row-span-4 max-lg:gap-x-3.5 max-lg:gap-y-0 max-sm:row-auto max-sm:grid-rows-[auto]">
+      {item.icon ? (
+        <img className="size-20 rounded-[18px] shadow-[0_0_0_1px_var(--icon-ring)] max-lg:row-span-2 max-lg:size-14 max-lg:self-start max-lg:rounded-[13px] max-sm:size-12 max-sm:rounded-[11px]" src={item.icon} alt="" width={80} height={80} />
+      ) : (
+        <div aria-hidden="true" className="grid size-20 place-items-center rounded-[18px] bg-pill text-[28px] font-semibold text-muted-foreground shadow-[0_0_0_1px_var(--icon-ring)] max-lg:row-span-2 max-lg:size-14 max-lg:self-start max-lg:rounded-[13px] max-sm:size-12 max-sm:rounded-[11px]">
+          {item.name[0] ?? ""}
+        </div>
+      )}
+      <div className="max-lg:contents">
+        <div className="flex items-center justify-between gap-3 max-lg:col-start-2 max-lg:self-end">
+          <h3 className="text-[17px] font-semibold">
+            <a className="title focus-visible:outline-none after:absolute after:inset-0 after:rounded-[inherit] after:content-['']" href={item.url}>
+              {item.name}
+            </a>
+          </h3>
+          {aside.length > 0 && (
+            <div className="-my-3 -mr-3 flex">
+              {aside.map((l) => {
+                const name = l.label === "GitHub" ? "Source" : l.label;
+                return (
+                  <a key={l.url + l.label} className={cn(buttonVariants({ variant: "ghost", size: "icon-lg" }), "relative z-1 text-muted-foreground active:scale-[0.94] active:text-foreground [&_svg]:size-[18px]")} href={l.url} aria-label={name} title={name}>
+                    <Glyph label={l.label} />
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </div>
+        <div className="mt-0.5 truncate text-[12px] text-muted-foreground max-lg:col-start-2 max-lg:self-start max-sm:whitespace-normal max-sm:[overflow-wrap:anywhere]" title={item.meta}>
+          {meta(item)}
+        </div>
+        <p className="mt-2 leading-normal text-text-2 max-lg:col-span-full max-lg:mt-3.5">{item.description}</p>
+      </div>
+      <div className="col-span-full self-start border-t pt-4 max-lg:mt-4">
+        {/* On phones the buttons form a grid: the primary on its own row, a lone last pill across both columns. */}
+        <div className="buttons flex flex-wrap items-center gap-2 max-sm:grid max-sm:grid-cols-2 max-sm:[&>[data-look=pill]:last-child:nth-child(even)]:col-span-full max-sm:[&>[data-look=primary]]:col-span-full">
+          {actions.map((d, i) => (
+            <DestinationButton key={d.url + d.label} d={d} primary={i === 0} />
+          ))}
+        </div>
+      </div>
+    </article>
+  );
+}
+
+const toolIcons: Record<string, { src: string; insetBg?: string; imgClass?: string }> = {
+  hunch: { src: "icons/tools/hunch.png" },
+  "bitchat.land": { src: "icons/tools/bitchat-land.webp", insetBg: "bg-[#0b120c]", imgClass: "object-contain scale-[1.22]" },
+};
+
+/** Tools packed into the last slot of the Apps grid. With 1–2 tools they stack as roomy horizontal
+ *  cards with descriptions; with 3+ they form a compact icon launcher. */
+export function ToolsTile({ items }: { items: Item[] }) {
+  const roomy = items.length <= 2;
+  return (
+    <article
+      aria-label="Tools"
+      className={cn(
+        "row-span-2 grid gap-2.5 rounded-tile bg-card p-5 shadow-[inset_0_0_0_1px_var(--tile-edge)] max-lg:row-span-4 max-sm:row-auto",
+        roomy ? "grid-cols-1" : items.length > 4 ? "grid-cols-3" : "grid-cols-2",
+      )}
+    >
+      {items.map((item) => {
+        const art = toolIcons[item.name];
+        if (roomy) {
+          return (
+            <a
+              key={item.name}
+              href={item.url}
+              className="group flex min-w-0 items-center gap-3.5 rounded-[14px] bg-pill px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--pill-line)] transition-[background-color,scale] duration-150 hover:bg-pill-hover active:scale-[0.985] active:bg-pill-press"
+            >
+              {art ? (
+                <span
+                  className={cn(
+                    "grid size-14 flex-none place-items-center overflow-hidden rounded-[13px] shadow-[0_0_0_1px_var(--icon-ring)]",
+                    art.insetBg,
+                  )}
+                >
+                  <img
+                    src={art.src}
+                    alt=""
+                    width={56}
+                    height={56}
+                    className={cn("size-full", art.imgClass ?? (art.insetBg ? "object-contain" : "object-cover"))}
+                  />
+                </span>
+              ) : (
+                <span aria-hidden="true" className="grid size-14 flex-none place-items-center rounded-[13px] bg-card text-text-2 shadow-[0_0_0_1px_var(--icon-ring)]">
+                  <Wrench className="size-6 stroke-[1.75]" />
+                </span>
+              )}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-2">
+                  <span className="truncate text-[15px] font-semibold text-foreground">{item.name}</span>
+                  <span className="shrink-0 text-[12px] text-muted-foreground tabular-nums">{item.year}</span>
+                </div>
+                {item.description && (
+                  <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-text-2">{item.description}</p>
+                )}
+              </div>
+              <span className="shrink-0 text-text-2 transition-colors group-hover:text-foreground" aria-hidden="true">
+                ↗
+              </span>
+            </a>
+          );
+        }
+        return (
+          <a
+            key={item.name}
+            href={item.url}
+            title={item.description || undefined}
+            className="group flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-[14px] bg-pill px-2 py-2.5 shadow-[inset_0_0_0_1px_var(--pill-line)] transition-[background-color,scale] duration-150 hover:bg-pill-hover active:scale-[0.97] active:bg-pill-press"
+          >
+            {art ? (
+              <span
+                className={cn(
+                  "grid size-12 flex-none place-items-center overflow-hidden rounded-[11px] shadow-[0_0_0_1px_var(--icon-ring)]",
+                  art.insetBg,
+                )}
+              >
+                <img
+                  src={art.src}
+                  alt=""
+                  width={48}
+                  height={48}
+                  className={cn("size-full", art.imgClass ?? (art.insetBg ? "object-contain" : "object-cover"))}
+                />
+              </span>
+            ) : (
+              <span aria-hidden="true" className="grid size-12 flex-none place-items-center rounded-[11px] bg-card text-text-2 shadow-[0_0_0_1px_var(--icon-ring)]">
+                <Wrench className="size-6 stroke-[1.75]" />
+              </span>
+            )}
+            <span className="max-w-full truncate text-[12px] leading-4 font-medium text-text-2 transition-colors group-hover:text-foreground">
+              {item.name}
+            </span>
+          </a>
+        );
+      })}
+    </article>
+  );
+}
+
+/** A tool: one hairline row (name, description, year · host, arrow). Text and dividers sit on the
+ *  content edge; only the hover fill bleeds 8px either side. */
+export function ToolRow({ item }: { item: Item }) {
+  return (
+    <a
+      className="group grid grid-cols-[170px_minmax(0,1fr)_auto_16px] items-baseline gap-5 rounded-[2px] border-b py-[13px] hover:bg-card hover:shadow-[-8px_0_0_var(--soft),8px_0_0_var(--soft)] focus-visible:rounded-lg focus-visible:outline-offset-4 active:bg-pill-press active:shadow-[-8px_0_0_var(--pill-press),8px_0_0_var(--pill-press)] max-lg:grid-cols-[140px_minmax(0,1fr)_auto_16px] max-lg:gap-4 max-sm:grid-cols-[minmax(0,1fr)_16px] max-sm:gap-x-3 max-sm:gap-y-0.5 max-sm:py-3.5"
+      href={item.url}
+    >
+      <h3 className="font-semibold">{item.name}</h3>
+      <p className="text-text-2 max-sm:col-start-1">{item.description}</p>
+      <div className="truncate text-right text-[12px] text-muted-foreground max-sm:col-start-1 max-sm:text-left" title={item.meta}>
+        {meta(item)}
+      </div>
+      <span className="text-text-2 group-hover:text-foreground max-sm:col-start-2 max-sm:row-start-1" aria-hidden="true">
+        ↗
+      </span>
+    </a>
+  );
+}
+
+const shortDate = (iso: string) =>
+  new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(iso));
+
+const repoShort = (repo: string) => repo.replace(/^cashubtc\//, "");
+
+const cashuRepoLogos: Record<string, string> = {
+  "cashu.me": "/icons/cashu/cashu-me.png",
+  wallet: "/icons/cashu/wallet.png",
+  Numo: "/icons/cashu/numo.png",
+};
+
+const cashuFallbackLogo = "/icons/cashu/cashubtc.png";
+
+const prStates = {
+  open: { label: "Open", Icon: GitPullRequest, variant: "pass", className: "" },
+  draft: { label: "Draft", Icon: GitPullRequestDraft, variant: "outline", className: "" },
+  merged: { label: "Merged", Icon: GitMerge, variant: "secondary", className: "bg-merged/12 text-merged" },
+} as const;
+
+/** A pull request row modeled on GitHub's activity inbox: project logo, stacked repo/# + title,
+ *  a state badge, and a timestamp. One set of markup: on phones the badge and time drop under
+ *  the title. */
+export function ContributionRow({ pr }: { pr: PullRequest }) {
+  const shortRepo = repoShort(pr.repo);
+  const [org, name] = pr.repo.includes("/") ? pr.repo.split("/", 2) : ["", pr.repo];
+  const logo = cashuRepoLogos[shortRepo] ?? cashuFallbackLogo;
+  const dateIso = pr.state === "merged" ? (pr.mergedAt ?? pr.updatedAt) : pr.updatedAt;
+  const state = prStates[pr.state === "merged" ? "merged" : pr.draft ? "draft" : "open"];
+
+  return (
+    <a
+      data-pr-row=""
+      data-state={pr.state}
+      data-repo={shortRepo}
+      className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 px-4 py-3 transition-colors hover:bg-card focus-visible:relative focus-visible:z-1 focus-visible:rounded-[14px] focus-visible:outline-offset-[-2px] active:bg-pill-press max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3 max-sm:px-3.5 max-sm:py-3.5"
+      href={pr.url}
+    >
+      <img
+        src={logo}
+        alt=""
+        width={32}
+        height={32}
+        className="size-8 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--icon-ring)] max-sm:mt-0.5 max-sm:self-start"
+      />
+      <div className="min-w-0">
+        <div className="flex gap-1.5 text-[12px] leading-4 text-muted-foreground">
+          <span className="truncate">
+            {org && `${org}/`}
+            <span className="font-medium text-text-2">{name}</span>
+          </span>
+          <span className="shrink-0 tabular-nums">#{pr.number}</span>
+        </div>
+        <p className="mt-0.5 text-[14px] leading-snug font-medium text-pretty text-foreground">{pr.title}</p>
+      </div>
+      <div className="ml-2 flex items-center gap-3 text-[12px] text-muted-foreground max-sm:col-start-2 max-sm:mt-2 max-sm:ml-0 max-sm:gap-2.5">
+        <span className="flex w-[74px] max-sm:w-auto">
+          <Badge variant={state.variant} className={state.className}>
+            <state.Icon aria-hidden="true" />
+            {state.label}
+          </Badge>
+        </span>
+        <time
+          dateTime={dateIso}
+          data-pr-time={dateIso}
+          className="w-[96px] text-right tabular-nums max-sm:w-auto max-sm:text-left"
+          title={`${pr.state === "merged" ? "Merged" : "Updated"} ${dateIso.slice(0, 10)}`}
+        >
+          {shortDate(dateIso)}
+        </time>
+      </div>
+    </a>
+  );
+}
+
+function CashuSection({ prs }: { prs: PullRequest[] }) {
+  return (
+    <section aria-labelledby="h-cashu" className="mt-12" data-cashu-prs="">
+      <SectionLabel id="h-cashu">Cashu</SectionLabel>
+      <div className="overflow-hidden rounded-[16px] border bg-background divide-y">
+        {prs.map((pr) => (
+          <ContributionRow key={pr.url} pr={pr} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function render(repos: Repo[], experiments: (Experiment & { slug: string })[] = [], cashuPrs: PullRequest[] = []) {
+  const items = collect(repos, experiments);
+  const toolItems = items.filter((i) => i.category === "tool");
+  const sections = categories
+    .filter((c) => c.id !== "tool")
+    .map((c) => ({ ...c, items: items.filter((i) => i.category === c.id) }))
+    .filter((c) => c.items.length);
+
+  return toHtml(
+    <Shell path="/" title={profile.name} socialTitle={`${profile.name}: ${profile.tagline}`} description={profile.intro} inlineScript={leadScript}>
+      <Lede title={profile.tagline}>{profile.intro}</Lede>
+      {sections.map((c, i) => (
+        <section key={c.id} aria-labelledby={`h-${c.id}`} className={i ? "mt-12" : ""}>
+          <SectionLabel id={`h-${c.id}`}>{c.label}</SectionLabel>
+          {c.id === "app" ? (
+            <div className="grid auto-rows-[auto_auto] grid-cols-2 gap-4 max-lg:auto-rows-[auto_auto_auto_auto] max-sm:auto-rows-auto max-sm:grid-cols-1">
+              {c.items.map((item) => (
+                <AppTile key={item.name} item={item} />
+              ))}
+              {toolItems.length > 0 && <ToolsTile items={toolItems} />}
+            </div>
+          ) : (
+            <div className="border-t">
+              {c.items.map((item) => (
+                <ToolRow key={item.name} item={item} />
+              ))}
+            </div>
+          )}
+        </section>
+      ))}
+      {cashuPrs.length > 0 && <CashuSection prs={cashuPrs} />}
+    </Shell>,
+  );
+}
+
+// Lead each app with the destination that suits this visitor; markup order is the fallback.
+// Also formats relative timestamps in the Cashu PR section without shipping React to the homepage.
+const leadScript = `
+const looks = ${JSON.stringify(looks)};
+const has = (s) => navigator.userAgent.includes(s);
+const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (has("Macintosh") && navigator.maxTouchPoints > 1);
+// Everything this visitor could use, best first: their OS, then their browser.
+const phone = ios || has("Android");
+// Firefox for Android takes add-ons; no other phone browser can install an extension.
+const mine = [
+  ios ? "ios" : has("Android") ? "android" : has("Macintosh") ? "mac" : "",
+  has("Firefox/") || has("Android") ? "firefox" : phone ? "" : has("Edg/") ? "edge" : has("Vivaldi") ? "vivaldi"
+    : navigator.brave ? "brave" : has("Chrome/") ? "chrome" : "",
+].filter(Boolean);
+const look = (a, primary) => {
+  a.className = primary ? looks.primary : looks.pill;
+  a.dataset.look = primary ? "primary" : "pill";
+  a.querySelector("span").textContent = primary ? a.dataset.verb + " " + a.dataset.label : a.dataset.label;
+};
+for (const row of document.querySelectorAll(".buttons")) {
+  const lead = row.querySelector('[data-look="primary"]');
+  const match = mine.map((p) => row.querySelector('[data-for="' + p + '"]')).find(Boolean);
+  if (!match && phone && lead.dataset.kind === "browser") {
+    // Nothing here installs on this phone: no button gets the filled treatment.
+    look(lead, false);
+    continue;
+  }
+  if (!match || match === lead) continue;
+  look(lead, false);
+  look(match, true);
+  row.prepend(match);
+}
+const cashu = document.querySelector("[data-cashu-prs]");
+if (cashu) {
+  const now = Date.now();
+  const fmtRel = (iso) => {
+    const sec = Math.max(0, Math.floor((now - Date.parse(iso)) / 1000));
+    if (sec < 60) return "just now";
+    const min = Math.floor(sec / 60);
+    if (min < 60) return min === 1 ? "1 minute ago" : min + " minutes ago";
+    const hr = Math.floor(min / 60);
+    if (hr < 24) return hr === 1 ? "1 hour ago" : hr + " hours ago";
+    const day = Math.floor(hr / 24);
+    if (day < 30) return day === 1 ? "1 day ago" : day + " days ago";
+    return null;
+  };
+  for (const el of cashu.querySelectorAll("[data-pr-time]")) {
+    const rel = fmtRel(el.dataset.prTime);
+    if (rel) el.textContent = rel;
+  }
+}
+`;

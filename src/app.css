@@ -1,0 +1,207 @@
+/* The site's one stylesheet: Tailwind v4 plus shadcn/ui's theme, filled from kelbie.dev's own
+   palette so shadcn components and hand-built pages share one look. Light and dark follow the
+   system, as the site always has. */
+
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* Scan the site and every experiment for class names. */
+@source "./";
+@source "../experiments";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+:root {
+  /* kelbie.dev's warm paper & ink palette (shared across kelbie.dev and cashu.kelbie.dev tools) */
+  --bg: #f7f6f2;
+  --fg: #191a17;
+  --muted-ink: #60615a;
+  --line: #dadad1;
+  --soft: #eeede7;
+  --text-2: color-mix(in srgb, var(--fg) 78%, var(--bg));
+  /* Tiles carry a faint edge so they separate from the warm paper page. */
+  --tile-edge: rgb(25 26 23 / 0.05);
+  /* Inputs, cards and menus are raised paper; hover and the chosen item share one step down. */
+  --raised: #fffefb;
+  --pill: var(--raised);
+  --pill-line: var(--line);
+  --pill-hover: #eeede7;
+  --pill-press: #e3e2da;
+  /* The chosen item in a segmented track (tabs, toggle groups): raised off the --soft track. */
+  --chip: var(--raised);
+  --primary-press: #000;
+  --icon-ring: rgb(25 26 23 / 0.1);
+  --pass: #246641;
+  --warn: #82530c;
+  --fail: #a33235;
+  /* A merged pull request, in GitHub's purple. */
+  --merged: #8250df;
+
+  /* shadcn/ui's tokens, in terms of the palette */
+  --radius: 12px;
+  --background: var(--bg);
+  --foreground: var(--fg);
+  --card: var(--raised);
+  --card-foreground: var(--fg);
+  --popover: var(--raised);
+  --popover-foreground: var(--fg);
+  --primary: var(--fg);
+  --primary-foreground: var(--bg);
+  --secondary: var(--pill-hover);
+  --secondary-foreground: var(--fg);
+  --muted: var(--soft);
+  --muted-foreground: var(--muted-ink);
+  --accent: var(--pill-hover);
+  --accent-foreground: var(--fg);
+  --destructive: var(--fail);
+  --border: var(--line);
+  --input: var(--pill-line);
+  --ring: var(--fg);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #171816;
+    --fg: #f2f1eb;
+    --muted-ink: #b4b5a9;
+    --line: #42443c;
+    --soft: #30312c;
+    --text-2: color-mix(in srgb, var(--fg) 84%, var(--bg));
+    --tile-edge: rgb(242 241 235 / 0.04);
+    --raised: #20211e;
+    --pill: var(--raised);
+    --pill-line: var(--line);
+    --pill-hover: #30312c;
+    --pill-press: #3a3c35;
+    --chip: #42443c;
+    --card: var(--raised);
+    /* Floating surfaces sit a step above the page, since a shadow barely shows on near-black. */
+    --popover: #272824;
+    --primary-press: #d8d7d0;
+    --icon-ring: rgb(242 241 235 / 0.16);
+    --pass: #8bd5a5;
+    --warn: #eac17a;
+    --fail: #f19a9c;
+    --merged: #a371f7;
+  }
+}
+
+[data-surface="debug-cashu"] {
+  /* The variable face, for the headline's in-between weight. */
+  font-family: "InterVariable", var(--font-sans);
+}
+
+/* A link with something to decode in it boots straight into the report: the start screen that
+   was drawn at build stays out of sight until the page has read the link. */
+[data-surface="debug-cashu"][data-boot] #app { visibility: hidden; }
+
+/* The site's breakpoints: phone up to 680px, tablet up to 999px. */
+@theme {
+  --breakpoint-sm: 681px;
+  --breakpoint-lg: 1000px;
+}
+
+@theme inline {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  /* The site's own steps, for hand-built parts. */
+  --color-text-2: var(--text-2);
+  --color-tile-edge: var(--tile-edge);
+  --color-pill: var(--pill);
+  --color-pill-line: var(--pill-line);
+  --color-pill-hover: var(--pill-hover);
+  --color-pill-press: var(--pill-press);
+  --color-chip: var(--chip);
+  --color-primary-press: var(--primary-press);
+  --color-icon-ring: var(--icon-ring);
+  --color-pass: var(--pass);
+  --color-warn: var(--warn);
+  --color-fail: var(--fail);
+  --color-merged: var(--merged);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-tile: 20px;
+}
+
+/* A floating surface (menus, popovers, dialogs, sheets): the page colour lifted by a hairline and a
+   soft shadow, deeper in dark mode where shadows read less. */
+@utility surface-float {
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: 0 0 0 1px var(--line), 0 2px 6px -2px rgb(0 0 0 / 0.06), 0 16px 36px -10px rgb(0 0 0 / 0.16);
+  @media (prefers-color-scheme: dark) {
+    box-shadow: 0 0 0 1px var(--pill-line), 0 16px 40px -8px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* Text that's being fetched: a soft band of light moves across it. Still under reduced motion. */
+@utility shimmer {
+  background: linear-gradient(90deg, var(--muted-ink) 0%, var(--muted-ink) 40%, var(--fg) 50%, var(--muted-ink) 60%, var(--muted-ink) 100%) 0 0 / 300% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 1.6s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+    color: var(--muted-ink);
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 100% 0; }
+  to { background-position: 0% 0; }
+}
+
+/* Something arriving in place: a short fade up four pixels. Still under reduced motion. */
+@utility arrive {
+  animation: arrive 160ms cubic-bezier(0.2, 0, 0, 1) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+@keyframes arrive {
+  from { opacity: 0; transform: translateY(4px); }
+}
+
+@layer base {
+  * { @apply border-border; }
+  html {
+    color-scheme: light dark;
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+  }
+  /* 14px body text, set on body so rem-based spacing stays on Tailwind's 16px scale. */
+  body { @apply bg-background text-foreground; font-size: 14px; line-height: 1.45; }
+  p { text-wrap: pretty; }
+  code { font-size: 0.9em; }
+  /* One focus ring everywhere: 2px ink, 2px off the control, following its radius. */
+  a:focus-visible, button:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible {
+    outline: 2px solid var(--fg);
+    outline-offset: 2px;
+  }
+}
