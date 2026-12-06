@@ -121,15 +121,16 @@ export const apps: App[] = [
   {
     slug: "cashu-swap",
     name: "Cashu Tools",
-    description: "Swap between Lightning and on-chain Bitcoin, inspect payment requests, recover ecash, and clean tokens in the browser.",
+    description: "Swap between Lightning and on-chain Bitcoin, inspect payment requests, recover ecash, clean tokens, and read Mastering Cashu.",
     year: 2026,
     url: "https://cashu.kelbie.dev",
-    // The repo is private for now, so there's no Source link yet.
     links: [
       { label: "Swap", url: "https://cashu.kelbie.dev/swap" },
       { label: "Debug", url: "https://cashu.kelbie.dev/debug" },
       { label: "Recover", url: "https://cashu.kelbie.dev/recover" },
       { label: "Token", url: "https://cashu.kelbie.dev/token" },
+      { label: "Book", url: "https://cashu.kelbie.dev/book" },
+      { label: "GitHub", url: "https://github.com/Kelbie/cashu-swap" },
     ],
     iconSource: "https://cashu-swap-production.up.railway.app/apple-touch-icon.png",
   },

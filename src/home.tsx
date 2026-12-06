@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
-import { ArrowLeftRight, Coins, GitMerge, GitPullRequest, GitPullRequestDraft, RotateCcw, ScanSearch, Wrench } from "lucide-react";
+import { ArrowLeftRight, BookOpen, Coins, GitMerge, GitPullRequest, GitPullRequestDraft, RotateCcw, ScanSearch, Wrench } from "lucide-react";
 import type { PullRequest, Repo } from "../scripts/fetch";
 import type { Experiment } from "./experiments";
 import {
@@ -138,6 +138,7 @@ const featureIcons: Record<string, ReactNode> = {
   Debug: <ScanSearch className="size-4 flex-none" aria-hidden="true" />,
   Recover: <RotateCcw className="size-4 flex-none" aria-hidden="true" />,
   Token: <Coins className="size-4 flex-none" aria-hidden="true" />,
+  Book: <BookOpen className="size-4 flex-none" aria-hidden="true" />,
 };
 
 function destinations(item: Item) {
