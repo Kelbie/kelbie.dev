@@ -1,16 +1,6 @@
 {
-  "fetchedAt": "2026-12-05T12:53:54.426Z",
+  "fetchedAt": "2026-12-07T11:55:23.514Z",
   "prs": [
-    {
-      "repo": "cashubtc/cashu-ts",
-      "number": 1588,
-      "title": "fix(crypto): reject uncompressed BLS12-381 points in pointFromHexG1 and pointFromHexG2",
-      "url": "https://github.com/cashubtc/cashu-ts/pull/1588",
-      "state": "open",
-      "draft": false,
-      "createdAt": "2026-12-05T12:19:13Z",
-      "updatedAt": "2026-12-05T12:33:50Z"
-    },
     {
       "repo": "cashubtc/cdk",
       "number": 3086,
@@ -19,7 +9,7 @@
       "state": "open",
       "draft": false,
       "createdAt": "2026-12-05T09:44:31Z",
-      "updatedAt": "2026-12-05T10:19:07Z"
+      "updatedAt": "2026-12-07T03:29:02Z"
     },
     {
       "repo": "cashubtc/coco",
@@ -29,7 +19,17 @@
       "state": "open",
       "draft": false,
       "createdAt": "2026-12-05T09:57:32Z",
-      "updatedAt": "2026-12-05T10:18:45Z"
+      "updatedAt": "2026-12-05T15:30:35Z"
+    },
+    {
+      "repo": "cashubtc/cashu-ts",
+      "number": 1588,
+      "title": "fix(crypto): reject uncompressed BLS12-381 points in pointFromHexG1 and pointFromHexG2",
+      "url": "https://github.com/cashubtc/cashu-ts/pull/1588",
+      "state": "open",
+      "draft": false,
+      "createdAt": "2026-12-05T12:19:13Z",
+      "updatedAt": "2026-12-05T12:33:50Z"
     },
     {
       "repo": "cashubtc/cashu-ts",
@@ -70,6 +70,28 @@
       "draft": false,
       "createdAt": "2026-08-13T11:27:57Z",
       "updatedAt": "2026-09-20T05:08:16Z"
+    },
+    {
+      "repo": "swedishfrenchpress/felt",
+      "number": 23,
+      "title": "Hide the Quantum vault row's amount in private balance mode (iOS)",
+      "url": "https://github.com/swedishfrenchpress/felt/pull/23",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-12-07T07:08:39Z",
+      "updatedAt": "2026-12-07T11:47:16Z",
+      "mergedAt": "2026-12-07T11:47:16Z"
+    },
+    {
+      "repo": "swedishfrenchpress/felt",
+      "number": 25,
+      "title": "Keep ledger and vault row amounts on the trailing edge at any amount (iOS)",
+      "url": "https://github.com/swedishfrenchpress/felt/pull/25",
+      "state": "merged",
+      "draft": false,
+      "createdAt": "2026-12-07T08:25:22Z",
+      "updatedAt": "2026-12-07T11:45:25Z",
+      "mergedAt": "2026-12-07T11:45:24Z"
     },
     {
       "repo": "cashubtc/coco",

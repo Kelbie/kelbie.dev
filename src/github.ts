@@ -54,9 +54,10 @@ export async function fetchCashuPrs(token = process.env.GITHUB_TOKEN): Promise<C
   };
   if (token) headers.Authorization = `Bearer ${token}`;
 
+  const scope = `is:pr is:public author:${githubUser} org:cashubtc repo:swedishfrenchpress/felt`;
   const [open, merged] = await Promise.all([
-    searchPrs(`is:pr is:public author:${githubUser} org:cashubtc is:open`, "open", headers),
-    searchPrs(`is:pr is:public author:${githubUser} org:cashubtc is:merged`, "merged", headers),
+    searchPrs(`${scope} is:open`, "open", headers),
+    searchPrs(`${scope} is:merged`, "merged", headers),
   ]);
   const seen = new Set<string>();
   const prs: PullRequest[] = [];

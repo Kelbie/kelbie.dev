@@ -2,10 +2,10 @@
 
 A one-page index of things I've made.
 
-- `bun run fetch` snapshots my public, non-fork GitHub repos into `data/github.json`, my public open and merged `cashubtc/*` pull requests into `data/cashu-prs.json`, and downloads my X avatar, app icons, and browser logos into `public/`. Set `GITHUB_TOKEN` (a public-repos read-only fine-grained PAT) to avoid rate limits.
+- `bun run fetch` snapshots my public, non-fork GitHub repos into `data/github.json`, my public open and merged pull requests to `cashubtc/*` and `swedishfrenchpress/felt` into `data/cashu-prs.json`, and downloads my X avatar, app icons, and browser logos into `public/`. Set `GITHUB_TOKEN` (a public-repos read-only fine-grained PAT) to avoid rate limits.
 - `bun run build` renders `dist/` from the snapshots.
 - `bun run dev` serves `dist/` on port 3000 (or `PORT`) and rebuilds on extensionless page requests.
-- `bun run start` runs `scripts/server.ts` (deployed on Railway via `Dockerfile` + `railway.json`): serves static assets from `dist/`, dynamically renders `/` with hourly in-memory refreshes of public `cashubtc/*` PRs using `GITHUB_TOKEN` (falling back to the last good cache / `data/cashu-prs.json` if GitHub is unreachable), and redirects legacy `/debug-cashu` bookmarks to `https://cashu.kelbie.dev/debug`.
+- `bun run start` runs `scripts/server.ts` (deployed on Railway via `Dockerfile` + `railway.json`): serves static assets from `dist/`, dynamically renders `/` with hourly in-memory refreshes of those public PRs using `GITHUB_TOKEN` (falling back to the last good cache / `data/cashu-prs.json` if GitHub is unreachable), and redirects legacy `/debug-cashu` bookmarks to `https://cashu.kelbie.dev/debug`.
 
 Apps, hidden repos, and per-repo name/description/category fixes live in `src/projects.ts`. New repos show up as tools after the next fetch.
 

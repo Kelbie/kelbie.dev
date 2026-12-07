@@ -1,4 +1,4 @@
-// Snapshots public GitHub repos into data/github.json, Kelbie's cashubtc/* PRs into
+// Snapshots public GitHub repos into data/github.json, Kelbie's tracked PRs into
 // data/cashu-prs.json, and downloads the avatar and app icons into public/.
 // Run with `bun run fetch`; the build reads only the snapshots.
 
@@ -78,4 +78,4 @@ await Promise.all([
   Bun.write(`${root}data/cashu-prs.json`, JSON.stringify(cashuPrs, null, 2) + "\n"),
 ]);
 const images = apps.length + Object.keys(browsers).length + 1;
-console.log(`Saved ${repos.length} repos, ${cashuPrs.prs.length} cashubtc PRs, and ${images} images.`);
+console.log(`Saved ${repos.length} repos, ${cashuPrs.prs.length} PRs, and ${images} images.`);
