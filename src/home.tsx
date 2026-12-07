@@ -378,8 +378,9 @@ const shortDate = (iso: string) =>
 
 const repoShort = (repo: string) => repo.replace(/^cashubtc\//, "");
 
-const cashuRepoLogos: Record<string, string> = {
+const contributionLogos: Record<string, string> = {
   "cashu.me": "/icons/cashu/cashu-me.png",
+  "swedishfrenchpress/felt": "/icons/felt.png",
   wallet: "/icons/cashu/wallet.png",
   Numo: "/icons/cashu/numo.png",
 };
@@ -398,7 +399,7 @@ const prStates = {
 export function ContributionRow({ pr }: { pr: PullRequest }) {
   const shortRepo = repoShort(pr.repo);
   const [org, name] = pr.repo.includes("/") ? pr.repo.split("/", 2) : ["", pr.repo];
-  const logo = cashuRepoLogos[shortRepo] ?? cashuFallbackLogo;
+  const logo = contributionLogos[shortRepo] ?? cashuFallbackLogo;
   const dateIso = pr.state === "merged" ? (pr.mergedAt ?? pr.updatedAt) : pr.updatedAt;
   const state = prStates[pr.state === "merged" ? "merged" : pr.draft ? "draft" : "open"];
 
@@ -450,7 +451,7 @@ export function ContributionRow({ pr }: { pr: PullRequest }) {
 function CashuSection({ prs }: { prs: PullRequest[] }) {
   return (
     <section aria-labelledby="h-cashu" className="mt-12" data-cashu-prs="">
-      <SectionLabel id="h-cashu">Cashu</SectionLabel>
+      <SectionLabel id="h-cashu">Contributions</SectionLabel>
       <div className="overflow-hidden rounded-[16px] border bg-background divide-y">
         {prs.map((pr) => (
           <ContributionRow key={pr.url} pr={pr} />

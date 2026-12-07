@@ -1,6 +1,6 @@
 // Production server for kelbie.dev.
 // Serves static assets from dist/ and dynamically renders the homepage with Kelbie's
-// public cashubtc/* PRs, refreshing from GitHub at most once an hour using GITHUB_TOKEN
+// public contributions, refreshing from GitHub at most once an hour using GITHUB_TOKEN
 // (held only in server env; never logged or exposed). Falls back to the last good cache
 // seeded from data/cashu-prs.json if GitHub is unreachable.
 
