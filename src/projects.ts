@@ -91,7 +91,7 @@ export const apps: App[] = [
   },
   {
     slug: "cashu-me",
-    name: "Cashu.me",
+    name: "Cashu.me Extension",
     description: "Browser extension that opens the Cashu.me ecash wallet in a popup.",
     year: 2025,
     url: "https://github.com/Kelbie/cashu.me.extension/tree/cashu.me",
@@ -188,3 +188,29 @@ export const repoOverrides: Record<
 > = {
   "bitchat.land": { description: "Map of public bitchat geohash channels over Nostr." },
 };
+
+export type Disclosure = {
+  repo: string;
+  title: string;
+  summary: string;
+  severity: "Critical" | "High" | "Medium" | "Low";
+  affected: string;
+  fixed: string;
+  date: string;
+  status: string;
+};
+
+/** Hand-curated responsible security disclosures interleaved by date in Cashu contributions. */
+export const disclosures: Disclosure[] = [
+  {
+    repo: "cashubtc/nutshell",
+    title: "Cross-unit melt validation vulnerability",
+    summary:
+      "Missing currency-unit validation during melt settlement allowed proofs from one unit to satisfy quotes denominated in another, risking direct fund loss on multi-unit mints. Privately reported to maintainers and patched in Nutshell 0.20.0.",
+    severity: "Critical",
+    affected: "< 0.20.0",
+    fixed: "0.20.0",
+    date: "2026-03-29T14:37:16Z",
+    status: "Patched",
+  },
+];

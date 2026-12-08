@@ -36,6 +36,15 @@
   --fail: #a33235;
   /* A merged pull request, in GitHub's purple. */
   --merged: #8250df;
+  /* The responsible-disclosure medallion, in struck gold: specular, lit, body and shaded metal,
+     then the two deep steps for the rim's shadow side and anything cut into it. Metal is metal in
+     either theme; dark burnishes it a step so it doesn't glare off the near-black page. */
+  --gold-hi: #fff7d6;
+  --gold-1: #f6dc92;
+  --gold-2: #e6c165;
+  --gold-3: #d4a646;
+  --gold-4: #a27a28;
+  --gold-5: #654709;
 
   /* shadcn/ui's tokens, in terms of the palette */
   --radius: 12px;
@@ -83,6 +92,12 @@
     --warn: #eac17a;
     --fail: #f19a9c;
     --merged: #a371f7;
+    --gold-hi: #fff3c8;
+    --gold-1: #edcf82;
+    --gold-2: #dab256;
+    --gold-3: #c4953a;
+    --gold-4: #8d6820;
+    --gold-5: #4d3505;
   }
 }
 
@@ -173,6 +188,58 @@
 @keyframes shimmer {
   from { background-position: 100% 0; }
   to { background-position: 0% 0; }
+}
+
+/* The glint crosses in the first seventh of the cycle, then the metal rests. */
+@keyframes gold-glint {
+  0% { transform: translateX(-120%); }
+  14%, 100% { transform: translateX(120%); }
+}
+
+/* A struck-gold status pill matching the medallion: metallic band gradient, specular lip,
+   engraved dark-bronze ink, and a synced glint sweep. */
+@utility gold-pill {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #241803;
+  text-shadow: 0 1px 0 rgb(255 248 214 / 0.52);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.28) 0%, rgb(255 255 255 / 0) 48%, rgb(88 58 0 / 0.14) 100%),
+    linear-gradient(108deg, var(--gold-3) 0%, var(--gold-1) 24%, var(--gold-2) 52%, var(--gold-1) 78%, var(--gold-3) 100%);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.68),
+    inset 0 -1px 0 rgb(74 50 4 / 0.34),
+    0 0 0 0.5px rgb(74 50 4 / 0.45),
+    0 1px 2px rgb(74 50 4 / 0.25);
+  @media (prefers-color-scheme: dark) {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.58),
+      inset 0 -1px 0 rgb(56 36 0 / 0.48),
+      0 0 0 0.5px rgb(0 0 0 / 0.65),
+      0 1px 3px rgb(0 0 0 / 0.55),
+      0 0 14px -4px rgb(218 178 86 / 0.35);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      112deg,
+      transparent 28%,
+      rgb(255 251 232 / 0.24) 40%,
+      rgb(255 254 246 / 0.85) 50%,
+      rgb(255 251 232 / 0.24) 60%,
+      transparent 72%
+    );
+    transform: translateX(-120%);
+    animation: gold-glint 7s cubic-bezier(0.45, 0, 0.25, 1) 1.35s infinite;
+    @media (prefers-reduced-motion: reduce) {
+      display: none;
+    }
+  }
 }
 
 /* Something arriving in place: a short fade up four pixels. Still under reduced motion. */

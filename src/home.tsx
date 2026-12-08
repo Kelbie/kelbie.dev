@@ -1,17 +1,19 @@
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
-import { ArrowLeftRight, BookOpen, Coins, GitMerge, GitPullRequest, GitPullRequestDraft, RotateCcw, ScanSearch, Wrench } from "lucide-react";
+import { ArrowLeftRight, BookOpen, Coins, GitMerge, GitPullRequest, GitPullRequestDraft, RotateCcw, ScanSearch, ShieldCheck, Wrench } from "lucide-react";
 import type { PullRequest, Repo } from "../scripts/fetch";
 import type { Experiment } from "./experiments";
 import {
   apps,
   browsers,
   categories,
+  disclosures,
   hiddenRepos,
   profile,
   repoOverrides,
   sites,
   type Category,
+  type Disclosure,
   type Link,
 } from "./projects";
 import { Badge } from "@/components/ui/badge";
@@ -448,14 +450,105 @@ export function ContributionRow({ pr }: { pr: PullRequest }) {
   );
 }
 
-function CashuSection({ prs }: { prs: PullRequest[] }) {
+/** A responsible disclosure in the Cashu contributions list: not a link, and as quiet as the pull
+ *  requests around it, with its logo, gold Patched tag and date on their columns. */
+export function DisclosureRow({ disclosure }: { disclosure: Disclosure }) {
+  const shortRepo = repoShort(disclosure.repo);
+  const [org, name] = disclosure.repo.includes("/") ? disclosure.repo.split("/", 2) : ["", disclosure.repo];
+  const logo = contributionLogos[shortRepo] ?? cashuFallbackLogo;
+
+  return (
+    <article
+      data-disclosure-row=""
+      data-repo={shortRepo}
+      className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3.5 px-4 py-3 max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3 max-sm:px-3.5 max-sm:py-3.5"
+    >
+      {/* The logo and the status line are placed as a pull request row centres them on its two lines. */}
+      <img
+        src={logo}
+        alt=""
+        width={32}
+        height={32}
+        className="mt-[2.5px] size-8 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--icon-ring)] max-sm:mt-0.5"
+      />
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[12px] leading-4 text-muted-foreground">
+          <span className="truncate">
+            {org && `${org}/`}
+            <span className="font-medium text-text-2">{name}</span>
+          </span>
+          <span aria-hidden="true" className="max-sm:hidden">
+            ·
+          </span>
+          <span className="text-[10.5px] font-semibold tracking-[0.12em] text-text-2 uppercase max-sm:basis-full">Responsible disclosure</span>
+        </div>
+        <h3 className="mt-0.5 text-[14px] leading-snug font-medium text-pretty text-foreground">{disclosure.title}</h3>
+        <p className="mt-1.5 max-w-[700px] text-[13px] leading-relaxed text-pretty text-text-2">{disclosure.summary}</p>
+        {/* Each fact after the first carries its own leading dot; the list is pulled left by that
+            much and clipped, so a fact that wraps to a new line starts clean. */}
+        <div className="mt-2 overflow-hidden">
+          <dl className="-ml-[21px] flex flex-wrap gap-y-1 text-[12px] leading-4 text-muted-foreground tabular-nums *:relative *:flex *:items-center *:gap-1 *:pl-[21px] *:before:absolute *:before:top-1/2 *:before:left-[9px] *:before:size-[2.5px] *:before:-translate-y-1/2 *:before:rounded-full *:before:bg-current *:before:opacity-70">
+            <div>
+              <dt className="sr-only">Severity</dt>
+              <dd className="font-semibold text-foreground">{disclosure.severity}</dd>
+            </div>
+            <div>
+              <dt>Affected</dt>
+              <dd className="font-mono font-medium text-text-2">{disclosure.affected}</dd>
+            </div>
+            <div>
+              <dt>Fixed in</dt>
+              <dd className="font-mono font-medium text-text-2">{disclosure.fixed}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+      <div className="ml-2 flex h-[37px] items-center gap-3 text-[12px] text-muted-foreground max-sm:col-start-2 max-sm:mt-2 max-sm:ml-0 max-sm:h-auto max-sm:gap-2.5">
+        <span className="flex w-[74px] max-sm:w-auto">
+          <span className="gold-pill inline-flex w-fit shrink-0 items-center justify-center gap-1 rounded-full px-2 py-0.5 text-[11px] leading-4 font-semibold whitespace-nowrap">
+            <ShieldCheck aria-hidden="true" className="size-3 pointer-events-none" />
+            {disclosure.status}
+          </span>
+        </span>
+        <time
+          dateTime={disclosure.date}
+          className="w-[96px] text-right whitespace-nowrap tabular-nums max-sm:w-auto max-sm:text-left"
+          title={`Disclosed ${disclosure.date.slice(0, 10)}`}
+        >
+          {shortDate(disclosure.date)}
+        </time>
+      </div>
+    </article>
+  );
+}
+
+type CashuEntry =
+  | { kind: "pr"; date: string; pr: PullRequest }
+  | { kind: "disclosure"; date: string; disclosure: Disclosure };
+
+function CashuSection({ prs, items }: { prs: PullRequest[]; items: Disclosure[] }) {
+  const openPrs = prs.filter((pr) => pr.state === "open");
+  const completed: CashuEntry[] = [
+    ...prs
+      .filter((pr) => pr.state !== "open")
+      .map((pr): CashuEntry => ({ kind: "pr", date: pr.mergedAt ?? pr.updatedAt, pr })),
+    ...items.map((disclosure): CashuEntry => ({ kind: "disclosure", date: disclosure.date, disclosure })),
+  ].sort((a, b) => b.date.localeCompare(a.date));
+
   return (
     <section aria-labelledby="h-cashu" className="mt-12" data-cashu-prs="">
       <SectionLabel id="h-cashu">Contributions</SectionLabel>
       <div className="overflow-hidden rounded-[16px] border bg-background divide-y">
-        {prs.map((pr) => (
+        {openPrs.map((pr) => (
           <ContributionRow key={pr.url} pr={pr} />
         ))}
+        {completed.map((entry) =>
+          entry.kind === "pr" ? (
+            <ContributionRow key={entry.pr.url} pr={entry.pr} />
+          ) : (
+            <DisclosureRow key={`${entry.disclosure.repo}:${entry.disclosure.title}`} disclosure={entry.disclosure} />
+          ),
+        )}
       </div>
     </section>
   );
@@ -491,7 +584,7 @@ export function render(repos: Repo[], experiments: (Experiment & { slug: string 
           )}
         </section>
       ))}
-      {cashuPrs.length > 0 && <CashuSection prs={cashuPrs} />}
+      {(disclosures.length > 0 || cashuPrs.length > 0) && <CashuSection prs={cashuPrs} items={disclosures} />}
     </Shell>,
   );
 }
