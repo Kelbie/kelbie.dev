@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { ReactNode } from "react";
-import { ArrowLeftRight, BookOpen, Coins, GitMerge, GitPullRequest, GitPullRequestDraft, RotateCcw, ScanSearch, ShieldCheck, Wrench } from "lucide-react";
+import { ArrowLeftRight, BookOpen, Coins, GitMerge, GitPullRequest, GitPullRequestDraft, RotateCcw, ScanSearch, ShieldCheck } from "lucide-react";
 import type { PullRequest, Repo } from "../scripts/fetch";
 import type { Experiment } from "./experiments";
 import {
@@ -257,101 +257,93 @@ export function AppTile({ item }: { item: Item }) {
   );
 }
 
-const toolIcons: Record<string, { src: string; insetBg?: string; imgClass?: string }> = {
-  hunch: { src: "icons/tools/hunch.png" },
-  "bitchat.land": { src: "icons/tools/bitchat-land.webp", insetBg: "bg-[#0b120c]", imgClass: "object-contain scale-[1.22]" },
+/** `owner/name` when a tool is only a GitHub repository: nothing hosted, nothing to install. */
+const repoPath = (item: Item) => item.url.match(/^https:\/\/github\.com\/([^/]+)\/([^/#?]+)\/?$/)?.slice(1, 3);
+
+// A source tile's layout. On the Apps grid's rows it is an app tile without the icon: the same
+// title, meta, description and divider rows, so they line up with the app beside it.
+const sourceLayouts = {
+  aligned: {
+    tile: "row-span-2 grid grid-cols-[minmax(0,1fr)] grid-rows-subgrid gap-y-4 max-lg:row-span-4 max-lg:gap-y-0 max-sm:row-auto max-sm:grid-rows-[auto]",
+    text: "max-lg:contents",
+    description: "max-lg:mt-3.5 max-sm:mt-2",
+    foot: "self-start max-lg:mt-4",
+  },
+  free: {
+    tile: "flex flex-col gap-y-4 last:odd:col-span-full max-sm:last:odd:col-auto",
+    text: "flex-1",
+    description: "line-clamp-2",
+    foot: "",
+  },
 };
 
-/** Tools packed into the last slot of the Apps grid. With 1–2 tools they stack as roomy horizontal
- *  cards with descriptions; with 3+ they form a compact icon launcher. */
-export function ToolsTile({ items }: { items: Item[] }) {
-  const roomy = items.length <= 2;
+/** A tool that is only source code. Where an app tile has an icon and install buttons, this has
+ *  the repository's path in mono and one quiet pill to the code; the whole tile is that link. */
+export function SourceTile({ item, layout = "aligned" }: { item: Item; layout?: keyof typeof sourceLayouts }) {
+  const repo = repoPath(item);
+  const l = sourceLayouts[layout];
   return (
-    <article
-      aria-label="Tools"
+    <a
+      className={cn("group rounded-tile bg-card p-5 shadow-[inset_0_0_0_1px_var(--tile-edge)] max-lg:px-4 max-sm:px-5", l.tile)}
+      href={item.url}
+    >
+      <div className={cn("min-w-0", l.text)}>
+        {repo ? (
+          // Set on an app title's line height, so the lines under it fall level with the app's. The
+          // owner takes its own line on tablets, where the tiles are too narrow for the whole path.
+          <h3 className="font-mono text-[15px] leading-[calc(17px*1.45)] font-semibold [overflow-wrap:anywhere] max-lg:self-end max-lg:text-[14px] max-sm:text-[15px]">
+            <span className="font-normal text-muted-foreground max-lg:block max-sm:inline">{repo[0]}/</span>
+            <wbr />
+            {repo[1]}
+          </h3>
+        ) : (
+          <h3 className="text-[17px] font-semibold [overflow-wrap:anywhere] max-lg:self-end">{item.name}</h3>
+        )}
+        <div className="mt-0.5 truncate text-[12px] text-muted-foreground max-lg:self-start" title={item.meta}>
+          {meta(item)}
+        </div>
+        {item.description && <p className={cn("mt-2 leading-normal text-text-2", l.description)}>{item.description}</p>}
+      </div>
+      <div className={cn("border-t pt-4", l.foot)}>
+        {/* Drawn as the app tiles' pill, and lit by the tile's hover since the tile is the link. */}
+        <span
+          className={cn(
+            buttonVariants({ variant: "pill", size: "pill" }),
+            "group-hover:bg-pill-hover group-hover:shadow-[inset_0_0_0_1px_var(--muted-ink)] group-active:scale-[0.97] group-active:bg-pill-press max-sm:flex",
+          )}
+        >
+          <Glyph label={repo ? "GitHub" : "Website"} />
+          {repo ? (
+            <span>
+              Source<span className="max-lg:hidden max-sm:inline"> code</span>
+            </span>
+          ) : (
+            <span>Open</span>
+          )}
+        </span>
+      </div>
+    </a>
+  );
+}
+
+/** The tools, in the last slot of the Apps grid: each a tile of its own, with no card around them.
+ *  One or two stand side by side on the grid's rows; more wrap two to a row at their own height. */
+export function ToolsTile({ items }: { items: Item[] }) {
+  const aligned = items.length <= 2;
+  return (
+    <div
+      role="group"
+      aria-label={items.every(repoPath) ? "Source code" : "Tools"}
       className={cn(
-        "row-span-2 grid gap-2.5 rounded-tile bg-card p-5 shadow-[inset_0_0_0_1px_var(--tile-edge)] max-lg:row-span-4 max-sm:row-auto",
-        roomy ? "grid-cols-1" : items.length > 4 ? "grid-cols-3" : "grid-cols-2",
+        "row-span-2 grid gap-4 max-lg:row-span-4 max-sm:row-auto max-sm:grid-cols-1",
+        aligned ? "grid-rows-subgrid max-lg:gap-y-0 max-sm:grid-rows-[auto] max-sm:gap-y-4" : "content-start",
+        items.length === 1 ? "grid-cols-1" : "grid-cols-2",
       )}
     >
-      {items.map((item) => {
-        const art = toolIcons[item.name];
-        if (roomy) {
-          return (
-            <a
-              key={item.name}
-              href={item.url}
-              className="group flex min-w-0 items-center gap-3.5 rounded-[14px] bg-pill px-3.5 py-3 shadow-[inset_0_0_0_1px_var(--pill-line)] transition-[background-color,scale] duration-150 hover:bg-pill-hover active:scale-[0.985] active:bg-pill-press"
-            >
-              {art ? (
-                <span
-                  className={cn(
-                    "grid size-14 flex-none place-items-center overflow-hidden rounded-[13px] shadow-[0_0_0_1px_var(--icon-ring)]",
-                    art.insetBg,
-                  )}
-                >
-                  <img
-                    src={art.src}
-                    alt=""
-                    width={56}
-                    height={56}
-                    className={cn("size-full", art.imgClass ?? (art.insetBg ? "object-contain" : "object-cover"))}
-                  />
-                </span>
-              ) : (
-                <span aria-hidden="true" className="grid size-14 flex-none place-items-center rounded-[13px] bg-card text-text-2 shadow-[0_0_0_1px_var(--icon-ring)]">
-                  <Wrench className="size-6 stroke-[1.75]" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <div className="flex items-baseline justify-between gap-2">
-                  <span className="truncate text-[15px] font-semibold text-foreground">{item.name}</span>
-                  <span className="shrink-0 text-[12px] text-muted-foreground tabular-nums">{item.year}</span>
-                </div>
-                {item.description && (
-                  <p className="mt-0.5 line-clamp-2 text-[13px] leading-snug text-text-2">{item.description}</p>
-                )}
-              </div>
-              <span className="shrink-0 text-text-2 transition-colors group-hover:text-foreground" aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          );
-        }
-        return (
-          <a
-            key={item.name}
-            href={item.url}
-            title={item.description || undefined}
-            className="group flex min-w-0 flex-col items-center justify-center gap-1.5 rounded-[14px] bg-pill px-2 py-2.5 shadow-[inset_0_0_0_1px_var(--pill-line)] transition-[background-color,scale] duration-150 hover:bg-pill-hover active:scale-[0.97] active:bg-pill-press"
-          >
-            {art ? (
-              <span
-                className={cn(
-                  "grid size-12 flex-none place-items-center overflow-hidden rounded-[11px] shadow-[0_0_0_1px_var(--icon-ring)]",
-                  art.insetBg,
-                )}
-              >
-                <img
-                  src={art.src}
-                  alt=""
-                  width={48}
-                  height={48}
-                  className={cn("size-full", art.imgClass ?? (art.insetBg ? "object-contain" : "object-cover"))}
-                />
-              </span>
-            ) : (
-              <span aria-hidden="true" className="grid size-12 flex-none place-items-center rounded-[11px] bg-card text-text-2 shadow-[0_0_0_1px_var(--icon-ring)]">
-                <Wrench className="size-6 stroke-[1.75]" />
-              </span>
-            )}
-            <span className="max-w-full truncate text-[12px] leading-4 font-medium text-text-2 transition-colors group-hover:text-foreground">
-              {item.name}
-            </span>
-          </a>
-        );
-      })}
-    </article>
+      {items.map((item) => (
+        <SourceTile key={item.name} item={item} layout={aligned ? "aligned" : "free"} />
+      ))}
+    </div>
   );
 }
 
