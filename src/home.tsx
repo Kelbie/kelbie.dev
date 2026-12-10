@@ -372,29 +372,36 @@ const shortDate = (iso: string) =>
 
 const repoShort = (repo: string) => repo.replace(/^cashubtc\//, "");
 
-/** The mark every contribution row leads with: all of these projects are Cashu. */
+/** The mark Cashu contribution rows lead with. */
 const cashuLogo = "/icons/cashu/cashubtc.png";
 
-/** A project's own logo, worn as a badge on the Cashu mark. `art` fits artwork that wasn't drawn
- *  to fill a small tile: a zoom for a logo with wide margins, a backing for a transparent one. */
+/** Standalone projects that lead with their own main logo and no sub-badge. */
+const standaloneContributionLogos: Record<string, string> = {
+  "swedishfrenchpress/felt": "/icons/felt.png",
+};
+
+/** A Cashu project's own logo, worn as a badge on the Cashu mark. `art` fits artwork that wasn't
+ *  drawn to fill a small tile: a zoom for a logo with wide margins, a backing for a transparent one. */
 const contributionLogos: Record<string, { src: string; art?: string }> = {
   "cashu.me": { src: "/icons/cashu/cashu-me.png", art: "scale-[1.4]" },
-  "swedishfrenchpress/felt": { src: "/icons/felt.png" },
   wallet: { src: "/icons/cashu/wallet.png", art: "scale-[1.4]" },
   Numo: { src: "/icons/cashu/numo.png" },
   coco: { src: "/icons/cashu/coco.png", art: "bg-white scale-[1.12]" },
 };
 
-/** A contribution row's icon: the Cashu mark at 32px, and where the project has a logo of its own,
- *  that logo as a 16px badge hung 5px off the bottom-right corner. The badge is absolute, so the
- *  icon's box stays 32px with or without one and the text column never moves. The ring cut around
- *  the badge is filled with the row's own surface, and follows it through a link row's hover and
- *  press (the row must be the `group`); in a row that isn't a link it stays the list's colour. */
+/** A contribution row's icon: standalone projects use their own 32px mark; Cashu projects lead with
+ *  the 32px Cashu mark and, where the project has a logo of its own, wear it as a 16px badge hung
+ *  5px off the bottom-right corner. The badge is absolute, so the icon's box stays 32px with or
+ *  without one and the text column never moves. The ring cut around the badge is filled with the
+ *  row's own surface, and follows it through a link row's hover and press (the row must be the
+ *  `group`); in a row that isn't a link it stays the list's colour. */
 function ContributionIcon({ repo, className }: { repo: string; className?: string }) {
-  const badge = contributionLogos[repo];
+  const standalone = standaloneContributionLogos[repo];
+  const main = standalone ?? cashuLogo;
+  const badge = standalone ? undefined : contributionLogos[repo];
   return (
     <span className={cn("relative block size-8 shrink-0", className)}>
-      <img src={cashuLogo} alt="" width={32} height={32} className="size-8 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--icon-ring)]" />
+      <img src={main} alt="" width={32} height={32} className="size-8 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--icon-ring)]" />
       {badge && (
         <span className="absolute -right-[5px] -bottom-[5px] rounded-[7px] bg-background p-[2px] transition-colors group-hover:bg-card group-active:bg-pill-press">
           {/* The tile's hairline is an overlay inside its edge, so the ring around it stays a clean
