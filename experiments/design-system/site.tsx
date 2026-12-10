@@ -42,13 +42,13 @@ export function Site() {
         id="contribution-row"
         title="Contribution row"
         source="src/home.tsx · ContributionRow"
-        summary="A pull request row modeled on GitHub's activity inbox: project logo (with the cashubtc logo as fallback), the repo and number over the PR title, a state badge (Open in pass, Draft outlined, Merged in the merged purple) and a timestamp, inside a bordered list. On phones the badge and time drop under the title."
+        summary="A pull request row modeled on GitHub's activity inbox: the Cashu mark with the project's own logo as a small badge on its bottom-right corner (no badge where the project has none), the repo and number over the PR title, a state badge (Open in pass, Draft outlined, Merged in the merged purple) and a timestamp, inside a bordered list. On phones the badge and time drop under the title."
         props={[["pr", "PullRequest: repo, number, title, url, state, draft, createdAt, updatedAt, mergedAt"]]}
       >
         <Example title="Open, draft and merged PRs, as the homepage shows them" flush className="px-6 py-4 max-sm:px-4">
           <div dangerouslySetInnerHTML={{ __html: pattern("contributions") }} />
         </Example>
-        <Usage use={["Lists of pull requests or GitHub activity where each row carries a repo logo, a state badge and a relative time."]} avoid={["Generic projects without status or activity metadata: use tools rows."]} />
+        <Usage use={["Lists of pull requests or GitHub activity where each row carries a logo, a state badge and a relative time."]} avoid={["Generic projects without status or activity metadata: use tools rows."]} />
       </Entry>
     </Group>
   );

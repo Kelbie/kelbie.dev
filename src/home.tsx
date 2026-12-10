@@ -372,15 +372,42 @@ const shortDate = (iso: string) =>
 
 const repoShort = (repo: string) => repo.replace(/^cashubtc\//, "");
 
-const contributionLogos: Record<string, string> = {
-  "cashu.me": "/icons/cashu/cashu-me.png",
-  "swedishfrenchpress/felt": "/icons/felt.png",
-  wallet: "/icons/cashu/wallet.png",
-  Numo: "/icons/cashu/numo.png",
-  coco: "/icons/cashu/coco.png",
+/** The mark every contribution row leads with: all of these projects are Cashu. */
+const cashuLogo = "/icons/cashu/cashubtc.png";
+
+/** A project's own logo, worn as a badge on the Cashu mark. `art` fits artwork that wasn't drawn
+ *  to fill a small tile: a zoom for a logo with wide margins, a backing for a transparent one. */
+const contributionLogos: Record<string, { src: string; art?: string }> = {
+  "cashu.me": { src: "/icons/cashu/cashu-me.png", art: "scale-[1.4]" },
+  "swedishfrenchpress/felt": { src: "/icons/felt.png" },
+  wallet: { src: "/icons/cashu/wallet.png", art: "scale-[1.4]" },
+  Numo: { src: "/icons/cashu/numo.png" },
+  coco: { src: "/icons/cashu/coco.png", art: "bg-white scale-[1.12]" },
 };
 
-const cashuFallbackLogo = "/icons/cashu/cashubtc.png";
+/** A contribution row's icon: the Cashu mark at 32px, and where the project has a logo of its own,
+ *  that logo as a 16px badge hung 5px off the bottom-right corner. The badge is absolute, so the
+ *  icon's box stays 32px with or without one and the text column never moves. The ring cut around
+ *  the badge is filled with the row's own surface, and follows it through a link row's hover and
+ *  press (the row must be the `group`); in a row that isn't a link it stays the list's colour. */
+function ContributionIcon({ repo, className }: { repo: string; className?: string }) {
+  const badge = contributionLogos[repo];
+  return (
+    <span className={cn("relative block size-8 shrink-0", className)}>
+      <img src={cashuLogo} alt="" width={32} height={32} className="size-8 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--icon-ring)]" />
+      {badge && (
+        <span className="absolute -right-[5px] -bottom-[5px] rounded-[7px] bg-background p-[2px] transition-colors group-hover:bg-card group-active:bg-pill-press">
+          {/* The tile's hairline is an overlay inside its edge, so the ring around it stays a clean
+              2px and a zoomed logo can't paint over it. It is stronger in dark mode, where a black
+              tile would otherwise sink into the ring. */}
+          <span className="relative block size-4 overflow-hidden rounded-[5px] after:absolute after:inset-0 after:rounded-[inherit] after:inset-ring after:inset-ring-icon-ring dark:after:inset-ring-foreground/30">
+            <img src={badge.src} alt="" width={16} height={16} className={cn("size-4 object-cover", badge.art)} />
+          </span>
+        </span>
+      )}
+    </span>
+  );
+}
 
 const prStates = {
   open: { label: "Open", Icon: GitPullRequest, variant: "pass", className: "" },
@@ -388,13 +415,12 @@ const prStates = {
   merged: { label: "Merged", Icon: GitMerge, variant: "secondary", className: "bg-merged/12 text-merged" },
 } as const;
 
-/** A pull request row modeled on GitHub's activity inbox: project logo, stacked repo/# + title,
+/** A pull request row modeled on GitHub's activity inbox: Cashu mark and project badge, stacked repo/# + title,
  *  a state badge, and a timestamp. One set of markup: on phones the badge and time drop under
  *  the title. */
 export function ContributionRow({ pr }: { pr: PullRequest }) {
   const shortRepo = repoShort(pr.repo);
   const [org, name] = pr.repo.includes("/") ? pr.repo.split("/", 2) : ["", pr.repo];
-  const logo = contributionLogos[shortRepo] ?? cashuFallbackLogo;
   const dateIso = pr.state === "merged" ? (pr.mergedAt ?? pr.updatedAt) : pr.updatedAt;
   const state = prStates[pr.state === "merged" ? "merged" : pr.draft ? "draft" : "open"];
 
@@ -406,13 +432,7 @@ export function ContributionRow({ pr }: { pr: PullRequest }) {
       className="group grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3.5 px-4 py-3 transition-colors hover:bg-card focus-visible:relative focus-visible:z-1 focus-visible:rounded-[14px] focus-visible:outline-offset-[-2px] active:bg-pill-press max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3 max-sm:px-3.5 max-sm:py-3.5"
       href={pr.url}
     >
-      <img
-        src={logo}
-        alt=""
-        width={32}
-        height={32}
-        className="size-8 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--icon-ring)] max-sm:mt-0.5 max-sm:self-start"
-      />
+      <ContributionIcon repo={shortRepo} className="max-sm:mt-0.5 max-sm:self-start" />
       <div className="min-w-0">
         <div className="flex gap-1.5 text-[12px] leading-4 text-muted-foreground">
           <span className="truncate">
@@ -448,7 +468,6 @@ export function ContributionRow({ pr }: { pr: PullRequest }) {
 export function DisclosureRow({ disclosure }: { disclosure: Disclosure }) {
   const shortRepo = repoShort(disclosure.repo);
   const [org, name] = disclosure.repo.includes("/") ? disclosure.repo.split("/", 2) : ["", disclosure.repo];
-  const logo = contributionLogos[shortRepo] ?? cashuFallbackLogo;
 
   return (
     <article
@@ -456,14 +475,8 @@ export function DisclosureRow({ disclosure }: { disclosure: Disclosure }) {
       data-repo={shortRepo}
       className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-3.5 px-4 py-3 max-sm:grid-cols-[auto_minmax(0,1fr)] max-sm:gap-x-3 max-sm:px-3.5 max-sm:py-3.5"
     >
-      {/* The logo and the status line are placed as a pull request row centres them on its two lines. */}
-      <img
-        src={logo}
-        alt=""
-        width={32}
-        height={32}
-        className="mt-[2.5px] size-8 rounded-[8px] object-cover shadow-[0_0_0_1px_var(--icon-ring)] max-sm:mt-0.5"
-      />
+      {/* The icon and the status line are placed as a pull request row centres them on its two lines. */}
+      <ContributionIcon repo={shortRepo} className="mt-[2.5px] max-sm:mt-0.5" />
       <div className="min-w-0">
         <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 text-[12px] leading-4 text-muted-foreground">
           <span className="truncate">
