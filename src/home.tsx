@@ -377,6 +377,7 @@ const contributionLogos: Record<string, string> = {
   "swedishfrenchpress/felt": "/icons/felt.png",
   wallet: "/icons/cashu/wallet.png",
   Numo: "/icons/cashu/numo.png",
+  coco: "/icons/cashu/coco.png",
 };
 
 const cashuFallbackLogo = "/icons/cashu/cashubtc.png";
